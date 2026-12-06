@@ -73,6 +73,7 @@ export type UpstreamOrder = {
   amount: string | null
   target: string | null
   createdAt: string
+  mappedStatus: TransactionStatus | null
 }
 export type SalesPeriod = { count: number; total: string }
 export type PerUserSales = {
