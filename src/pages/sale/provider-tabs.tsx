@@ -1,10 +1,11 @@
 import { Link } from "@/lib/nav"
 
+import { useProviderLabel } from "@/lib/provider"
 import { cn } from "@/lib/utils"
 
 const PROVIDERS = [
-  { value: "TERMDD", label: "TermDD" },
-  { value: "DANO1", label: "Dano1" },
+  { value: "TERMDD" },
+  { value: "DANO1" },
 ] as const
 
 const OPERATORS = [
@@ -19,6 +20,7 @@ export function ProviderTabs({
   provider: "DANO1" | "TERMDD"
   operator: "LTC" | "UNITEL"
 }) {
+  const label = useProviderLabel()
   const href = (p: string, o: string) =>
     `/admin/sale?provider=${p}&operator=${o}`
 
@@ -36,7 +38,7 @@ export function ProviderTabs({
                 : "bg-background hover:bg-accent"
             )}
           >
-            {p.label}
+            {label(p.value)}
           </Link>
         ))}
       </div>

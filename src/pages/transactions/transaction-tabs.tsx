@@ -1,16 +1,18 @@
 import { Link } from "@/lib/nav"
 
+import { useProviderLabel } from "@/lib/provider"
 import { cn } from "@/lib/utils"
 
 const TABS = [
   { value: "ours", label: "Ours" },
-  { value: "termdd", label: "TermDD" },
-  { value: "dano1", label: "Dano1" },
+  { value: "termdd", provider: "TERMDD" },
+  { value: "dano1", provider: "DANO1" },
 ] as const
 
 export type TransactionTab = (typeof TABS)[number]["value"]
 
 export function TransactionTabs({ tab }: { tab: TransactionTab }) {
+  const label = useProviderLabel()
   return (
     <div className="flex gap-2">
       {TABS.map((t) => (
@@ -24,7 +26,7 @@ export function TransactionTabs({ tab }: { tab: TransactionTab }) {
               : "bg-background hover:bg-accent"
           )}
         >
-          {t.label}
+          {"provider" in t ? label(t.provider) : t.label}
         </Link>
       ))}
     </div>

@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
 import { createTransactionAction } from "@/lib/actions"
+import { useProviderLabel } from "@/lib/provider"
 
 export type SaleProduct = {
   id: string
@@ -50,6 +51,7 @@ const schema = z.object({
 type FieldErrors = Partial<Record<"targetUuid" | "quantity", string>>
 
 export function SellDialog({ product }: { product: SaleProduct }) {
+  const label = useProviderLabel()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [targetUuid, setTargetUuid] = useState("")
@@ -108,7 +110,7 @@ export function SellDialog({ product }: { product: SaleProduct }) {
           <DialogTitle>Sell {product.name}</DialogTitle>
           <DialogDescription>
             {Number(product.amount).toLocaleString()} {product.currency} ·{" "}
-            {product.provider} · {product.operator}
+            {label(product.provider)} · {product.operator}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>

@@ -25,6 +25,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 
 import { createTransactionAction } from "@/lib/actions"
+import { useProviderLabel } from "@/lib/provider"
 
 export type BuyFormProduct = {
   id: string
@@ -53,6 +54,7 @@ type FieldErrors = Partial<
 >
 
 export function BuyForm({ products }: { products: BuyFormProduct[] }) {
+  const label = useProviderLabel()
   const router = useRouter()
   const [productId, setProductId] = useState(products[0]?.id ?? "")
   const [targetUuid, setTargetUuid] = useState("")
@@ -139,7 +141,7 @@ export function BuyForm({ products }: { products: BuyFormProduct[] }) {
                 <SelectContent>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name} ({p.provider})
+                      {p.name} ({label(p.provider)})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -151,7 +153,7 @@ export function BuyForm({ products }: { products: BuyFormProduct[] }) {
               <div className="rounded-md border bg-muted/40 p-3 text-sm">
                 <div>
                   <span className="text-muted-foreground">Provider:</span>{" "}
-                  {selected.provider}
+                  {label(selected.provider)}
                 </div>
                 <div>
                   <span className="text-muted-foreground">Amount:</span>{" "}

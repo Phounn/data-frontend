@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Link } from "@/lib/nav"
+import { useProviderLabel } from "@/lib/provider"
 import { useApi } from "@/lib/use-api"
 import type { Product, Provider, Transaction } from "@/lib/types"
 
@@ -39,6 +40,7 @@ export function TransactionsPage() {
 }
 
 function OurTransactions() {
+  const label = useProviderLabel()
   const q = useApi<Transaction[]>("/transactions")
   return (
     <Query q={q}>
@@ -69,7 +71,7 @@ function OurTransactions() {
                     <TableCell>{new Date(t.createdAt).toLocaleString()}</TableCell>
                     <TableCell>{t.user.username}</TableCell>
                     <TableCell>{t.product?.name ?? "—"}</TableCell>
-                    <TableCell><Badge variant="secondary">{t.provider}</Badge></TableCell>
+                    <TableCell><Badge variant="secondary">{label(t.provider)}</Badge></TableCell>
                     <TableCell>{t.type}</TableCell>
                     <TableCell><InlineStatusSelect id={t.id} status={t.status} /></TableCell>
                     <TableCell>{t.amount} {t.currency}</TableCell>
@@ -91,6 +93,7 @@ function OurTransactions() {
 }
 
 export function TransactionDetailPage() {
+  const label = useProviderLabel()
   const { id } = useParams()
   const q = useApi<Transaction>(`/transactions/${id}`)
   return (
@@ -105,7 +108,7 @@ export function TransactionDetailPage() {
               ["Updated", new Date(tx.updatedAt).toLocaleString()],
               ["User", tx.user.username],
               ["Product", tx.product?.name ?? "—"],
-              ["Provider", <Badge key="p" variant="secondary">{tx.provider}</Badge>],
+              ["Provider", <Badge key="p" variant="secondary">{label(tx.provider)}</Badge>],
               ["Target UUID", tx.targetUuid],
               ["Quantity", String(tx.quantity)],
               ["Phone number", tx.phoneNumber ?? "—"],

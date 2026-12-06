@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table"
 import { syncTransactionStatusAction } from "@/lib/actions"
 import { useRouter } from "@/lib/nav"
+import { useProviderLabel } from "@/lib/provider"
 import { cn } from "@/lib/utils"
 import { useApi } from "@/lib/use-api"
 import type {
@@ -47,6 +48,7 @@ export function ExternalOrders({
   provider: Provider
   page: number
 }) {
+  const label = useProviderLabel()
   const q = useApi<Result>(
     `/transactions/external?provider=${provider}&page=${page}`
   )
@@ -142,7 +144,7 @@ export function ExternalOrders({
                       >
                         {onlyMismatch
                           ? "No mismatches."
-                          : `No ${provider} orders.`}
+                          : `No ${label(provider)} orders.`}
                       </TableCell>
                     </TableRow>
                   ) : (
