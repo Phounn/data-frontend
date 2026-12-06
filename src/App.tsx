@@ -32,7 +32,6 @@ const Transactions = lazyNamed(() => import("@/pages/transactions/pages"), "Tran
 const TransactionDetail = lazyNamed(() => import("@/pages/transactions/pages"), "TransactionDetailPage")
 const NewTransaction = lazyNamed(() => import("@/pages/transactions/pages"), "NewTransactionPage")
 
-/** Current user; null when signed out. Shared cache key with useApi("/me"). */
 function useMe() {
   return useQuery({
     queryKey: ["/me"],
