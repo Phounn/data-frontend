@@ -74,7 +74,7 @@ function AdminLayout() {
       }
     >
       <AppSidebar variant="inset" role={me.data.role} />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <RouteFade>
           <Suspense fallback={null}>
             <Outlet />

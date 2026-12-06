@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header"
 import { Query } from "@/components/query"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { Link } from "@/lib/nav"
 import { useApi } from "@/lib/use-api"
 import type { Category, Product } from "@/lib/types"
@@ -20,45 +20,26 @@ export function ProductsPage() {
       <div className="p-4 lg:p-6">
         <Query q={q}>
           {(products) => (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Provider</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Currency</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {products.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center text-muted-foreground">No products yet.</TableCell>
-                    </TableRow>
-                  ) : (
-                    products.map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-medium">{p.name}</TableCell>
-                        <TableCell>{p.category?.name}</TableCell>
-                        <TableCell><Badge variant="secondary">{p.provider}</Badge></TableCell>
-                        <TableCell>{p.amount}</TableCell>
-                        <TableCell>{p.currency}</TableCell>
-                        <TableCell>{new Date(p.createdAt).toLocaleDateString()}</TableCell>
-                        <TableCell className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" asChild>
-                            <Link href={`/admin/products/${p.id}/edit`}>Edit</Link>
-                          </Button>
-                          <DeleteProductButton productId={p.id} productName={p.name} />
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              rows={products}
+              rowKey={(p) => p.id}
+              empty="No products yet."
+              columns={[
+                { header: "Name", cell: (p) => <span className="font-medium">{p.name}</span> },
+                { header: "Category", cell: (p) => p.category?.name },
+                { header: "Provider", cell: (p) => <Badge variant="secondary">{p.provider}</Badge> },
+                { header: "Amount", cell: (p) => `${p.amount} ${p.currency}`, className: "tabular-nums" },
+                { header: "Created", cell: (p) => new Date(p.createdAt).toLocaleDateString(), mobileHidden: true },
+              ]}
+              actions={(p) => (
+                <>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/admin/products/${p.id}/edit`}>Edit</Link>
+                  </Button>
+                  <DeleteProductButton productId={p.id} productName={p.name} />
+                </>
+              )}
+            />
           )}
         </Query>
       </div>

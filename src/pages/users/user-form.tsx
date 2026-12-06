@@ -143,7 +143,7 @@ export function UserForm({ mode, initial }: UserFormProps) {
               </Select>
               {errors.role && <FieldError>{errors.role}</FieldError>}
             </Field>
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" className="max-sm:flex-col-reverse max-sm:items-stretch">
               <Button type="submit" disabled={submitting}>
                 {submitting
                   ? "Saving..."

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useLocation } from "react-router"
 import { Link } from "@/lib/nav"
 
 import { NavDocuments } from "@/components/nav-documents"
@@ -17,6 +18,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import {
   LayoutDashboardIcon,
@@ -155,6 +157,10 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar> & { role?: string }) {
   const navItems = getNavGroups(role === "ADMIN")
+  // Phones: the menu is a sheet over the page, so close it once a link navigates.
+  const { setOpenMobile } = useSidebar()
+  const { pathname } = useLocation()
+  React.useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

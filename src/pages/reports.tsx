@@ -4,9 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { PageHeader } from "@/components/page-header"
 import { Query } from "@/components/query"
 import { Input } from "@/components/ui/input"
-import {
-  Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { api } from "@/lib/api"
 
 type SellerRow = {
@@ -24,6 +22,20 @@ const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 const COLUMNS = ["completed", "pending", "failed", "refunded", "cancelled"] as const
+const TOTAL = "__total"
+
+/** Appends a totals row so it renders as the last table row / card. */
+function withTotal(rows: SellerRow[]): SellerRow[] {
+  if (rows.length === 0) return rows
+  const t: SellerRow = { userId: TOTAL, username: "Total", revenue: "0", completed: 0, pending: 0, failed: 0, refunded: 0, cancelled: 0 }
+  let revenue = 0
+  for (const r of rows) {
+    for (const c of COLUMNS) t[c] += r[c]
+    revenue += Number(r.revenue)
+  }
+  t.revenue = String(revenue)
+  return [...rows, t]
+}
 
 export default function ReportsPage() {
   const now = new Date()
@@ -42,7 +54,7 @@ export default function ReportsPage() {
     <>
       <PageHeader title="Seller report" />
       <div className="space-y-4 p-4 lg:p-6">
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:items-end">
           <label className="space-y-1 text-sm">
             <span className="text-muted-foreground">From</span>
             <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
@@ -57,53 +69,21 @@ export default function ReportsPage() {
         ) : (
           <Query q={q}>
             {(rows) => (
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Seller</TableHead>
-                      {COLUMNS.map((c) => (
-                        <TableHead key={c} className="text-right capitalize">{c}</TableHead>
-                      ))}
-                      <TableHead className="text-right">Revenue (LAK)</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={COLUMNS.length + 2} className="text-center text-muted-foreground">
-                          No transactions in this range.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      rows.map((row) => (
-                        <TableRow key={row.userId}>
-                          <TableCell className="font-medium">{row.username}</TableCell>
-                          {COLUMNS.map((c) => (
-                            <TableCell key={c} className="text-right tabular-nums">{row[c]}</TableCell>
-                          ))}
-                          <TableCell className="text-right tabular-nums">{Number(row.revenue).toLocaleString()}</TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                  {rows.length > 0 ? (
-                    <TableFooter>
-                      <TableRow>
-                        <TableCell>Total</TableCell>
-                        {COLUMNS.map((c) => (
-                          <TableCell key={c} className="text-right tabular-nums">
-                            {rows.reduce((n, r) => n + r[c], 0)}
-                          </TableCell>
-                        ))}
-                        <TableCell className="text-right tabular-nums">
-                          {rows.reduce((n, r) => n + Number(r.revenue), 0).toLocaleString()}
-                        </TableCell>
-                      </TableRow>
-                    </TableFooter>
-                  ) : null}
-                </Table>
-              </div>
+              <ResponsiveTable
+                rows={withTotal(rows)}
+                rowKey={(r) => r.userId}
+                rowClassName={(r) => (r.userId === TOTAL ? "bg-muted/50 font-semibold" : undefined)}
+                empty="No transactions in this range."
+                columns={[
+                  { header: "Seller", cell: (r) => r.username, className: "font-medium" },
+                  ...COLUMNS.map((c) => ({
+                    header: c[0]!.toUpperCase() + c.slice(1),
+                    right: true,
+                    cell: (r: SellerRow) => r[c],
+                  })),
+                  { header: "Revenue (LAK)", right: true, cell: (r) => Number(r.revenue).toLocaleString() },
+                ]}
+              />
             )}
           </Query>
         )}

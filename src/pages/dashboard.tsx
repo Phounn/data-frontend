@@ -1,9 +1,7 @@
 import { PageHeader } from "@/components/page-header"
 import { Query } from "@/components/query"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { useApi } from "@/lib/use-api"
 import type { PerUserSales, SalesPeriod } from "@/lib/types"
 
@@ -20,7 +18,7 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint: 
     <Card>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
+        <CardTitle className="text-xl tabular-nums sm:text-3xl">{value}</CardTitle>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">{hint}</CardContent>
     </Card>
@@ -38,7 +36,7 @@ export default function DashboardPage() {
             <p className="text-sm text-muted-foreground">
               {isAdmin ? "All sellers" : "Your sales"} · completed sales
             </p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <StatCard label="Sales today" value={summary.today.count.toLocaleString()} hint="Completed orders today" />
               <StatCard label="Revenue today" value={formatLak(summary.today.total)} hint="Total sold today" />
               <StatCard label="Sales this month" value={summary.month.count.toLocaleString()} hint="Completed orders this month" />
@@ -47,40 +45,18 @@ export default function DashboardPage() {
             {isAdmin ? (
               <div className="space-y-2">
                 <h2 className="text-sm font-medium">Sales by seller</h2>
-                <div className="rounded-md border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Seller</TableHead>
-                        <TableHead className="text-right">Today</TableHead>
-                        <TableHead className="text-right">Today (LAK)</TableHead>
-                        <TableHead className="text-right">Month</TableHead>
-                        <TableHead className="text-right">Month (LAK)</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {perUser.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={5} className="text-center text-muted-foreground">
-                            No sales yet this month.
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        perUser.map((row) => (
-                          <TableRow key={row.userId}>
-                            <TableCell>
-                              <div className="font-medium">{row.username}</div>
-                            </TableCell>
-                            <TableCell className="text-right tabular-nums">{row.today.count}</TableCell>
-                            <TableCell className="text-right tabular-nums">{Number(row.today.total).toLocaleString()}</TableCell>
-                            <TableCell className="text-right tabular-nums">{row.month.count}</TableCell>
-                            <TableCell className="text-right tabular-nums">{Number(row.month.total).toLocaleString()}</TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
+                <ResponsiveTable
+                  rows={perUser}
+                  rowKey={(r) => r.userId}
+                  empty="No sales yet this month."
+                  columns={[
+                    { header: "Seller", cell: (r) => <span className="font-medium">{r.username}</span> },
+                    { header: "Today", right: true, cell: (r) => r.today.count },
+                    { header: "Today (LAK)", right: true, cell: (r) => Number(r.today.total).toLocaleString() },
+                    { header: "Month", right: true, cell: (r) => r.month.count },
+                    { header: "Month (LAK)", right: true, cell: (r) => Number(r.month.total).toLocaleString() },
+                  ]}
+                />
               </div>
             ) : null}
           </div>

@@ -216,7 +216,7 @@ export function BuyForm({ products }: { products: BuyFormProduct[] }) {
               />
             </Field>
 
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" className="max-sm:flex-col-reverse max-sm:items-stretch">
               <Button type="submit" disabled={submitting}>
                 {submitting ? "Submitting..." : "Submit transaction"}
               </Button>

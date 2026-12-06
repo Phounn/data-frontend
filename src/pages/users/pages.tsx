@@ -4,14 +4,7 @@ import { PageHeader } from "@/components/page-header"
 import { Query } from "@/components/query"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { Link } from "@/lib/nav"
 import { useApi } from "@/lib/use-api"
 import type { Me, User } from "@/lib/types"
@@ -31,54 +24,24 @@ export function UsersPage() {
       <div className="p-4 lg:p-6">
         <Query q={q}>
           {(users) => (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Username</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={4}
-                        className="text-center text-muted-foreground"
-                      >
-                        No users yet.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    users.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell className="font-medium">
-                          {u.username}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{u.role}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {new Date(u.createdAt).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" asChild>
-                            <Link href={`/admin/users/${u.id}/edit`}>Edit</Link>
-                          </Button>
-                          <DeleteUserButton
-                            userId={u.id}
-                            userName={u.username}
-                            disabled={u.id === me.data?.id}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              rows={users}
+              rowKey={(u) => u.id}
+              empty="No users yet."
+              columns={[
+                { header: "Username", cell: (u) => <span className="font-medium">{u.username}</span> },
+                { header: "Role", cell: (u) => <Badge variant="secondary">{u.role}</Badge> },
+                { header: "Created", cell: (u) => new Date(u.createdAt).toLocaleDateString() },
+              ]}
+              actions={(u) => (
+                <>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/admin/users/${u.id}/edit`}>Edit</Link>
+                  </Button>
+                  <DeleteUserButton userId={u.id} userName={u.username} disabled={u.id === me.data?.id} />
+                </>
+              )}
+            />
           )}
         </Query>
       </div>

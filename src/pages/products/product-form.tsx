@@ -278,7 +278,7 @@ export function ProductForm({ mode, categories, initial }: ProductFormProps) {
                 <FieldError>{errors.upstreamVariantId}</FieldError>
               )}
             </Field>
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" className="max-sm:flex-col-reverse max-sm:items-stretch">
               <Button type="submit" disabled={submitting}>
                 {submitting
                   ? "Saving..."

@@ -3,7 +3,7 @@ import { useParams } from "react-router"
 import { PageHeader } from "@/components/page-header"
 import { Query } from "@/components/query"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { Link } from "@/lib/nav"
 import { useApi } from "@/lib/use-api"
 import type { Category } from "@/lib/types"
@@ -19,39 +19,24 @@ export function CategoriesPage() {
       <div className="p-4 lg:p-6">
         <Query q={q}>
           {(categories) => (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Products</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {categories.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center text-muted-foreground">No categories yet.</TableCell>
-                    </TableRow>
-                  ) : (
-                    categories.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell className="font-medium">{c.name}</TableCell>
-                        <TableCell>{c._count?.products ?? 0}</TableCell>
-                        <TableCell>{new Date(c.createdAt).toLocaleDateString()}</TableCell>
-                        <TableCell className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" asChild>
-                            <Link href={`/admin/categories/${c.id}/edit`}>Edit</Link>
-                          </Button>
-                          <DeleteCategoryButton categoryId={c.id} categoryName={c.name} />
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              rows={categories}
+              rowKey={(c) => c.id}
+              empty="No categories yet."
+              columns={[
+                { header: "Name", cell: (c) => <span className="font-medium">{c.name}</span> },
+                { header: "Products", cell: (c) => c._count?.products ?? 0 },
+                { header: "Created", cell: (c) => new Date(c.createdAt).toLocaleDateString(), mobileHidden: true },
+              ]}
+              actions={(c) => (
+                <>
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/admin/categories/${c.id}/edit`}>Edit</Link>
+                  </Button>
+                  <DeleteCategoryButton categoryId={c.id} categoryName={c.name} />
+                </>
+              )}
+            />
           )}
         </Query>
       </div>

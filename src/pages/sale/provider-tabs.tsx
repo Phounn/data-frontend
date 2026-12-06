@@ -32,7 +32,7 @@ export function ProviderTabs({
             key={p.value}
             href={href(p.value, operator)}
             className={cn(
-              "rounded-md border px-4 py-2 text-sm font-medium",
+              "flex-1 rounded-md border px-4 py-2.5 text-center text-sm font-medium md:flex-none",
               p.value === provider
                 ? "bg-primary text-primary-foreground"
                 : "bg-background hover:bg-accent"
@@ -48,7 +48,7 @@ export function ProviderTabs({
             key={o.value}
             href={href(provider, o.value)}
             className={cn(
-              "rounded-md border px-3 py-1 text-sm",
+              "flex-1 rounded-md border px-3 py-2 text-center text-sm md:flex-none md:py-1",
               o.value === operator
                 ? "border-primary bg-accent"
                 : "bg-background hover:bg-accent"

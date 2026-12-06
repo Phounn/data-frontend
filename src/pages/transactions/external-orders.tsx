@@ -5,14 +5,7 @@ import { toast } from "sonner"
 import { Query } from "@/components/query"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { syncTransactionStatusAction } from "@/lib/actions"
 import { useRouter } from "@/lib/nav"
 import { useProviderLabel } from "@/lib/provider"
@@ -120,97 +113,49 @@ export function ExternalOrders({
               </div>
             </div>
 
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Target</TableHead>
-                    <TableHead>Qty</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Provider status</TableHead>
-                    <TableHead>In our system</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {shown.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={9}
-                        className="text-center text-muted-foreground"
-                      >
-                        {onlyMismatch
-                          ? "No mismatches."
-                          : `No ${label(provider)} orders.`}
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    shown.map(({ o, tracked, diff }) => (
-                      <TableRow
-                        key={o.reference}
-                        className={cn(diff && "bg-amber-500/10")}
-                      >
-                        <TableCell>
-                          {new Date(o.createdAt).toLocaleString()}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {o.reference}
-                        </TableCell>
-                        <TableCell>
-                          {o.productName ?? "—"}
-                          {o.variantName ? (
-                            <span className="text-muted-foreground">
-                              {" "}
-                              · {o.variantName}
-                            </span>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>{o.target ?? "—"}</TableCell>
-                        <TableCell>{o.quantity}</TableCell>
-                        <TableCell>{o.amount ?? "—"}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{o.status}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {tracked ? (
-                            <Badge
-                              variant={
-                                diff
-                                  ? "destructive"
-                                  : tracked.status === "COMPLETED"
-                                    ? "default"
-                                    : "secondary"
-                              }
-                            >
-                              {tracked.status}
-                              {diff ? " · differs" : ""}
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline">Not tracked</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {diff ? (
-                            <Button
-                              size="sm"
-                              disabled={busy !== null}
-                              onClick={() => update([diff.id], o.reference)}
-                            >
-                              {busy === o.reference
-                                ? "Updating..."
-                                : `Set to ${o.mappedStatus}`}
-                            </Button>
-                          ) : null}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              rows={shown}
+              rowKey={({ o }) => o.reference}
+              rowClassName={({ diff }) => (diff ? "bg-amber-500/10" : undefined)}
+              empty={onlyMismatch ? "No mismatches." : `No ${label(provider)} orders.`}
+              columns={[
+                { header: "Created", cell: ({ o }) => new Date(o.createdAt).toLocaleString() },
+                { header: "Reference", cell: ({ o }) => o.reference, className: "font-mono text-xs" },
+                {
+                  header: "Product",
+                  title: true,
+                  cell: ({ o }) => (
+                    <>
+                      {o.productName ?? "—"}
+                      {o.variantName ? <span className="text-muted-foreground"> · {o.variantName}</span> : null}
+                    </>
+                  ),
+                },
+                { header: "Target", cell: ({ o }) => o.target ?? "—" },
+                { header: "Qty", cell: ({ o }) => o.quantity, mobileHidden: true },
+                { header: "Amount", cell: ({ o }) => o.amount ?? "—" },
+                { header: "Provider status", cell: ({ o }) => <Badge variant="secondary">{o.status}</Badge> },
+                {
+                  header: "In our system",
+                  cell: ({ tracked, diff }) =>
+                    tracked ? (
+                      <Badge variant={diff ? "destructive" : tracked.status === "COMPLETED" ? "default" : "secondary"}>
+                        {tracked.status}
+                        {diff ? " · differs" : ""}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">Not tracked</Badge>
+                    ),
+                },
+              ]}
+              actions={({ o, diff }) =>
+                diff ? (
+                  <Button size="sm" disabled={busy !== null} onClick={() => update([diff.id], o.reference)}>
+                    {busy === o.reference ? "Updating..." : `Set to ${o.mappedStatus}`}
+                  </Button>
+                ) : null
+              }
+            />
 
             <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>

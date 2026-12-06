@@ -5,7 +5,7 @@ import { Query } from "@/components/query"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { ResponsiveTable } from "@/components/responsive-table"
 import { Link } from "@/lib/nav"
 import { useProviderLabel } from "@/lib/provider"
 import { useApi } from "@/lib/use-api"
@@ -45,48 +45,26 @@ function OurTransactions() {
   return (
     <Query q={q}>
       {(transactions) => (
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Created</TableHead>
-                <TableHead>User</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead>Provider</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Amount</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground">No transactions yet.</TableCell>
-                </TableRow>
-              ) : (
-                transactions.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell>{new Date(t.createdAt).toLocaleString()}</TableCell>
-                    <TableCell>{t.user.username}</TableCell>
-                    <TableCell>{t.product?.name ?? "—"}</TableCell>
-                    <TableCell><Badge variant="secondary">{label(t.provider)}</Badge></TableCell>
-                    <TableCell>{t.type}</TableCell>
-                    <TableCell><InlineStatusSelect id={t.id} status={t.status} /></TableCell>
-                    <TableCell>{t.amount} {t.currency}</TableCell>
-                    <TableCell className="font-mono text-xs">{t.upstreamReference ?? "—"}</TableCell>
-                    <TableCell className="flex justify-end gap-2">
-                      <Button size="sm" variant="outline" asChild>
-                        <Link href={`/admin/transactions/${t.id}`}>View</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <ResponsiveTable
+          rows={transactions}
+          rowKey={(t) => t.id}
+          empty="No transactions yet."
+          columns={[
+            { header: "Created", cell: (t) => new Date(t.createdAt).toLocaleString() },
+            { header: "User", cell: (t) => t.user.username },
+            { header: "Product", title: true, cell: (t) => t.product?.name ?? "—" },
+            { header: "Provider", cell: (t) => <Badge variant="secondary">{label(t.provider)}</Badge> },
+            { header: "Type", cell: (t) => t.type, mobileHidden: true },
+            { header: "Status", cell: (t) => <InlineStatusSelect id={t.id} status={t.status} /> },
+            { header: "Amount", cell: (t) => `${t.amount} ${t.currency}`, className: "tabular-nums" },
+            { header: "Reference", cell: (t) => t.upstreamReference ?? "—", className: "font-mono text-xs", mobileHidden: true },
+          ]}
+          actions={(t) => (
+            <Button size="sm" variant="outline" asChild>
+              <Link href={`/admin/transactions/${t.id}`}>View</Link>
+            </Button>
+          )}
+        />
       )}
     </Query>
   )
@@ -126,11 +104,11 @@ export function TransactionDetailPage() {
                 <Card>
                   <CardHeader><CardTitle>Details</CardTitle></CardHeader>
                   <CardContent>
-                    <dl className="grid grid-cols-[12rem_1fr] gap-y-2">
+                    <dl className="grid grid-cols-1 sm:grid-cols-[12rem_1fr] sm:gap-y-2">
                       {rows.map(([label, value]) => (
                         <div key={label} className="contents">
-                          <dt className="text-muted-foreground">{label}</dt>
-                          <dd>{value}</dd>
+                          <dt className="text-muted-foreground max-sm:text-xs">{label}</dt>
+                          <dd className="break-words max-sm:mb-3">{value}</dd>
                         </div>
                       ))}
                     </dl>

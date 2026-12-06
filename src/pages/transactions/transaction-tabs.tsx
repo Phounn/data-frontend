@@ -20,7 +20,7 @@ export function TransactionTabs({ tab }: { tab: TransactionTab }) {
           key={t.value}
           href={`/admin/transactions?tab=${t.value}`}
           className={cn(
-            "rounded-md border px-4 py-2 text-sm font-medium",
+            "flex-1 rounded-md border px-4 py-2.5 text-center text-sm font-medium md:flex-none",
             t.value === tab
               ? "bg-primary text-primary-foreground"
               : "bg-background hover:bg-accent"

@@ -82,7 +82,7 @@ export function CategoryForm({ mode, initial }: CategoryFormProps) {
               />
               {error && <FieldError>{error}</FieldError>}
             </Field>
-            <Field orientation="horizontal">
+            <Field orientation="horizontal" className="max-sm:flex-col-reverse max-sm:items-stretch">
               <Button type="submit" disabled={submitting}>
                 {submitting
                   ? "Saving..."
