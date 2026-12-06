@@ -10,7 +10,7 @@ import type { PerUserSales, SalesPeriod } from "@/lib/types"
 type Dashboard = {
   summary: { today: SalesPeriod; month: SalesPeriod }
   perUser: PerUserSales[]
-  isSuperAdmin: boolean
+  isAdmin: boolean
 }
 
 const formatLak = (total: string) => `${Number(total).toLocaleString()} LAK`
@@ -33,10 +33,10 @@ export default function DashboardPage() {
     <>
       <PageHeader title="Dashboard" />
       <Query q={q}>
-        {({ summary, perUser, isSuperAdmin }) => (
+        {({ summary, perUser, isAdmin }) => (
           <div className="space-y-6 p-4 lg:p-6">
             <p className="text-sm text-muted-foreground">
-              {isSuperAdmin ? "All sellers" : "Your sales"} · completed sales
+              {isAdmin ? "All sellers" : "Your sales"} · completed sales
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard label="Sales today" value={summary.today.count.toLocaleString()} hint="Completed orders today" />
@@ -44,7 +44,7 @@ export default function DashboardPage() {
               <StatCard label="Sales this month" value={summary.month.count.toLocaleString()} hint="Completed orders this month" />
               <StatCard label="Revenue this month" value={formatLak(summary.month.total)} hint="Total sold this month" />
             </div>
-            {isSuperAdmin ? (
+            {isAdmin ? (
               <div className="space-y-2">
                 <h2 className="text-sm font-medium">Sales by seller</h2>
                 <div className="rounded-md border">

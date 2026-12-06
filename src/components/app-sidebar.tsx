@@ -142,6 +142,7 @@ function getNavGroups(isSuperAdmin: boolean): NavGroup[] {
             title: "Administration",
             items: [
               { name: "Users", icon: <UsersIcon />, path: "/admin/users" },
+              { name: "Seller report", icon: <ChartBarIcon />, path: "/admin/reports" },
             ],
           },
         ]

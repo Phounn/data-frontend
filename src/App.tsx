@@ -12,6 +12,7 @@ import { api, ApiError } from "@/lib/api"
 import type { Me } from "@/lib/types"
 
 const Dashboard = lazy(() => import("@/pages/dashboard"))
+const Reports = lazy(() => import("@/pages/reports"))
 const Sale = lazy(() => import("@/pages/sale/page"))
 const ImportProducts = lazy(() => import("@/pages/import/page"))
 const lazyNamed = <T extends Record<string, React.ComponentType>>(
@@ -116,6 +117,7 @@ export default function App() {
         <Route path="transactions" element={<Transactions />} />
         <Route path="transactions/new" element={<NewTransaction />} />
         <Route path="transactions/:id" element={<TransactionDetail />} />
+        <Route path="reports" element={<Reports />} />
         <Route path="users" element={<Users />} />
         <Route path="users/new" element={<NewUser />} />
         <Route path="users/:id/edit" element={<EditUser />} />
