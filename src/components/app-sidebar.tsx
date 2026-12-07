@@ -101,7 +101,7 @@ const data = {
   navSecondary: [
     {
       title: "Settings",
-      url: "#",
+      url: "/admin/settings",
       icon: <Settings2Icon />,
     },
     {

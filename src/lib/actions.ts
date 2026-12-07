@@ -19,6 +19,9 @@ async function run<T extends object = object>(
 const send = (method: string, path: string, body?: unknown) => () =>
   api(path, { method, body }).then(() => undefined)
 
+export const changePasswordAction = (input: { currentPassword: string; newPassword: string }) =>
+  run(send("POST", "/auth/password", input))
+
 // categories
 export const createCategoryAction = (input: { name: string }) =>
   run(send("POST", "/categories", input))

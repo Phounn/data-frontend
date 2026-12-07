@@ -14,7 +14,8 @@ import type { Me } from "@/lib/types"
 const Dashboard = lazy(() => import("@/pages/dashboard"))
 const Reports = lazy(() => import("@/pages/reports"))
 const Sale = lazy(() => import("@/pages/sale/page"))
-const ImportProducts = lazy(() => import("@/pages/import/page"))
+const Settings = lazy(() => import("@/pages/settings"))
+const ImportProducts =lazy(() => import("@/pages/import/page"))
 const lazyNamed = <T extends Record<string, React.ComponentType>>(
   load: () => Promise<T>,
   name: keyof T
@@ -121,6 +122,7 @@ export default function App() {
         <Route path="users" element={<Users />} />
         <Route path="users/new" element={<NewUser />} />
         <Route path="users/:id/edit" element={<EditUser />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
     </Routes>
