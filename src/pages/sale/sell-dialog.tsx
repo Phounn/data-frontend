@@ -22,7 +22,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 
 import { createTransactionAction } from "@/lib/actions"
 import { useProviderLabel } from "@/lib/provider"
@@ -39,25 +38,15 @@ export type SaleProduct = {
 
 const schema = z.object({
   targetUuid: z.string().min(1, "Target UUID is required"),
-  quantity: z
-    .string()
-    .regex(/^\d+$/, "Must be a positive integer")
-    .transform((v) => parseInt(v, 10))
-    .refine((n) => n >= 1, "Must be at least 1"),
-  phoneNumber: z.string().optional(),
-  description: z.string().optional(),
 })
 
-type FieldErrors = Partial<Record<"targetUuid" | "quantity", string>>
+type FieldErrors = Partial<Record<"targetUuid", string>>
 
 export function SellDialog({ product }: { product: SaleProduct }) {
   const label = useProviderLabel()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [targetUuid, setTargetUuid] = useState("")
-  const [quantity, setQuantity] = useState("1")
-  const [phoneNumber, setPhoneNumber] = useState("")
-  const [description, setDescription] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
 
@@ -65,12 +54,7 @@ export function SellDialog({ product }: { product: SaleProduct }) {
     event.preventDefault()
     setErrors({})
 
-    const parsed = schema.safeParse({
-      targetUuid,
-      quantity,
-      phoneNumber,
-      description,
-    })
+    const parsed = schema.safeParse({ targetUuid })
     if (!parsed.success) {
       const next: FieldErrors = {}
       for (const issue of parsed.error.issues) {
@@ -85,6 +69,7 @@ export function SellDialog({ product }: { product: SaleProduct }) {
     const result = await createTransactionAction({
       productId: product.id,
       ...parsed.data,
+      quantity: 1,
     })
     setSubmitting(false)
 
@@ -127,38 +112,6 @@ export function SellDialog({ product }: { product: SaleProduct }) {
               {errors.targetUuid && (
                 <FieldError>{errors.targetUuid}</FieldError>
               )}
-            </Field>
-            <Field data-invalid={errors.quantity ? true : undefined}>
-              <FieldLabel htmlFor="quantity">Quantity</FieldLabel>
-              <Input
-                id="quantity"
-                inputMode="numeric"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                required
-              />
-              {errors.quantity && <FieldError>{errors.quantity}</FieldError>}
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="phoneNumber">
-                Phone number (optional)
-              </FieldLabel>
-              <Input
-                id="phoneNumber"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="description">
-                Description (optional)
-              </FieldLabel>
-              <Textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
             </Field>
           </FieldGroup>
           <DialogFooter className="mt-4">
