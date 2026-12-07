@@ -29,6 +29,10 @@ export async function api<T = undefined>(
     | null
   if (!res.ok) {
     const e = json?.error
+    // Session ended or expired: go to login (a failed login attempt is also 401, so skip it).
+    if (res.status === 401 && path !== "/auth/login" && location.pathname !== "/login") {
+      location.assign("/login")
+    }
     throw new ApiError(res.status, e?.code ?? "unknown", e?.message ?? "Request failed", e?.requestId)
   }
   return json?.data as T

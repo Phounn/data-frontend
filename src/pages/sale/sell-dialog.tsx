@@ -42,10 +42,20 @@ const schema = z.object({
 
 type FieldErrors = Partial<Record<"targetUuid", string>>
 
-export function SellDialog({ product }: { product: SaleProduct }) {
+export function SellDialog({
+  product,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  product: SaleProduct
+  open?: boolean // controlled mode (no trigger button), used by the bottom-nav "+" flow
+  onOpenChange?: (open: boolean) => void
+}) {
   const label = useProviderLabel()
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [innerOpen, setInnerOpen] = useState(false)
+  const open = controlledOpen ?? innerOpen
+  const setOpen = onOpenChange ?? setInnerOpen
   const [targetUuid, setTargetUuid] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
   const [submitting, setSubmitting] = useState(false)
@@ -85,11 +95,13 @@ export function SellDialog({ product }: { product: SaleProduct }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" className="w-full">
-          Sell
-        </Button>
-      </DialogTrigger>
+      {controlledOpen === undefined && (
+        <DialogTrigger asChild>
+          <Button size="sm" className="w-full">
+            Sell
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Sell {product.name}</DialogTitle>

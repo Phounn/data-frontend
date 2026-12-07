@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { GalleryVerticalEndIcon } from "lucide-react"
 
 import { AppSidebar } from "@/components/app-sidebar"
+import { BottomNav } from "@/components/bottom-nav"
 import { LoginForm } from "@/components/login-form"
 import { RouteFade } from "@/components/route-fade"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -75,13 +76,14 @@ function AdminLayout() {
       }
     >
       <AppSidebar variant="inset" role={me.data.role} />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 pb-20 md:pb-0">
         <RouteFade>
           <Suspense fallback={null}>
             <Outlet />
           </Suspense>
         </RouteFade>
       </SidebarInset>
+      <BottomNav />
     </SidebarProvider>
   )
 }
