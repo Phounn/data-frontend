@@ -34,6 +34,7 @@ export type SaleProduct = {
   provider: "DANO1" | "TERMDD"
   operator: "LTC" | "UNITEL"
   sku: string | null
+  description?: string | null
 }
 
 const schema = z.object({
@@ -104,7 +105,7 @@ export function SellDialog({
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Sell {product.name}</DialogTitle>
+          <DialogTitle>Sell {product.description || product.name}</DialogTitle>
           <DialogDescription>
             {Number(product.amount).toLocaleString()} {product.currency} ·{" "}
             {label(product.provider)} · {product.operator}

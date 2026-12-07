@@ -71,7 +71,7 @@ function PackageList({ onPick }: { onPick: (p: SaleProduct) => void }) {
               className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left active:bg-accent"
             >
               <span className="min-w-0">
-                <span className="line-clamp-2 text-sm font-medium">{p.name}</span>
+                <span className="line-clamp-2 text-sm font-medium">{p.description || p.name}</span>
                 <span className="text-xs text-muted-foreground">{p.operator}</span>
               </span>
               <span className="shrink-0 text-sm font-semibold">

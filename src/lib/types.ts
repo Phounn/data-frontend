@@ -39,6 +39,7 @@ export type Product = {
   provider: Provider
   operator: Operator
   sku: string | null
+  description?: string | null
   categoryId: string
   upstreamProductId: number
   upstreamVariantId: number

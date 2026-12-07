@@ -7,7 +7,7 @@ export function SaleCard({ product }: { product: SaleProduct }) {
   return (
     <Card className="flex flex-col">
       <CardContent className="flex-1 space-y-1.5 px-3 pt-4 sm:px-6">
-        <p className="line-clamp-2 font-medium">{product.name}</p>
+        <p className="line-clamp-2 font-medium">{product.description || product.name}</p>
         <Badge variant="secondary">{product.operator}</Badge>
         {product.sku && (
           <p className="font-mono text-xs text-muted-foreground">
