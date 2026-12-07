@@ -28,6 +28,7 @@ export function ProductsPage() {
                 { header: "Name", cell: (p) => <span className="font-medium">{p.name}</span> },
                 { header: "Category", cell: (p) => p.category?.name },
                 { header: "Provider", cell: (p) => <Badge variant="secondary">{p.provider}</Badge> },
+                { header: "Operator", cell: (p) => <Badge variant="outline">{p.operator}</Badge> },
                 { header: "Amount", cell: (p) => `${p.amount} ${p.currency}`, className: "tabular-nums" },
                 { header: "Created", cell: (p) => new Date(p.createdAt).toLocaleDateString(), mobileHidden: true },
               ]}
