@@ -5,20 +5,19 @@ import { Query } from "@/components/query"
 import { useApi } from "@/lib/use-api"
 import type { Product } from "@/lib/types"
 
-import { ProviderTabs } from "./provider-tabs"
+import { OperatorTabs } from "./operator-tabs"
 import { SaleCard } from "./sale-card"
 
 export default function SalePage() {
   const [sp] = useSearchParams()
-  const provider = sp.get("provider") === "DANO1" ? "DANO1" : "TERMDD"
   const operator = sp.get("operator") === "UNITEL" ? "UNITEL" : "LTC"
-  const q = useApi<Product[]>(`/products?provider=${provider}&operator=${operator}`)
+  const q = useApi<Product[]>(`/products?operator=${operator}`)
 
   return (
     <>
       <PageHeader title="Sale" />
       <div className="space-y-6 p-4 lg:p-6">
-        <ProviderTabs provider={provider} operator={operator} />
+        <OperatorTabs operator={operator} />
         <Query q={q}>
           {(products) =>
             products.length > 0 ? (
@@ -29,7 +28,7 @@ export default function SalePage() {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                No {operator} products for this provider yet.
+                No {operator} products yet.
               </p>
             )
           }
